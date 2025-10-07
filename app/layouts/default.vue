@@ -1,29 +1,17 @@
-<template>
-  <div>
-    <nav class="bg-yellow-300 shadow shadow-gray-400 mb-5">
-      <div
-        class="flex flex-wrap items-center justify-center md:justify-between h-15 md:flex-nowrap"
-      >
-        <h1 class="text-xl font-bold">Simpsons API</h1>
-        <div class="text-gray-600 w-full md:w-auto">
-          <ul class="flex font-semibold justify-between">
-            <li class="px-4 py-2 text-indigo-600">
-              <a href="#">Home</a>
-            </li>
-            <li class="px-4 py-2 hover:text-indigo-500">
-              <a href="#">Characters</a>
-            </li>
-            <li class="px-4 py-2 hover:text-indigo-500">
-              <a href="#">Episodes</a>
-            </li>
-            <li class="px-4 py-2 hover:text-indigo-500">
-              <a href="#">About</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
+<script setup lang="ts">
+import NavBar from "~/components/NavBar.vue";
+</script>
 
-    <slot />
+<template>
+  <div
+    class="flex flex-col bg-gradient-to-b from-yellow-300 via-yellow-400 to-yellow-600 h-screen border-2 border-b-amber-700"
+  >
+    <main class="flex-1">
+      <NavBar />
+      <slot />
+    </main>
+    <footer class="flex justify-center bg-yellow-600 shadow-xl text-white p-2">
+      All rights reserved © 2025
+    </footer>
   </div>
 </template>
