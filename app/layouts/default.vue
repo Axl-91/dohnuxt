@@ -4,7 +4,7 @@ import NavBar from "~/components/NavBar.vue";
 
 <template>
   <div
-    class="flex flex-col bg-gradient-to-b from-yellow-300 via-yellow-400 to-yellow-600 h-screen border-2 border-b-amber-700"
+    class="flex flex-col h-full bg-gradient-to-b from-yellow-300 via-yellow-400 to-yellow-600 border-2 border-b-amber-700"
   >
     <main class="flex-1">
       <NavBar />
