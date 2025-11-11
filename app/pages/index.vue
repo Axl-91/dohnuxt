@@ -12,14 +12,11 @@ const simpsonsCharacters = data.value?.results;
 <template>
   <div class="flex flex-col items-center p-10 gap-5">
     <h1
-      class="text-4xl font-bold leading-snug tracking-tight text-gray-800 lg:text-4xl lg:leading-tight xl:text-6xl xl:leading-tight"
-    >
+      class="text-4xl font-bold leading-snug tracking-tight text-gray-800 lg:text-4xl lg:leading-tight xl:text-6xl xl:leading-tight">
       Welcome to D'ohNuxt
     </h1>
     <div class="flex flex-col items-center">
-      <p
-        class="py-5 text-xl leading-normal text-gray-700 lg:text-xl xl:text-2xl"
-      >
+      <p class="py-5 text-xl leading-normal text-gray-700 lg:text-xl xl:text-2xl">
         You can see any information about The Simpsons in this page, this data
         will be recollected from The Simpsons API
       </p>
@@ -40,10 +37,8 @@ const simpsonsCharacters = data.value?.results;
           </thead>
           <tbody>
             <tr
-              v-for="(character, index) in simpsonsCharacters"
-              :key="index"
-              class="text-center hover:bg-yellow-100 transition"
-            >
+v-for="(character, index) in simpsonsCharacters" :key="index"
+              class="text-center hover:bg-yellow-100 transition">
               <td class="py-3 px-4 border-b">{{ character.name }}</td>
               <td class="py-3 px-4 border-b">
                 {{ character.age || "??" }}
@@ -51,13 +46,10 @@ const simpsonsCharacters = data.value?.results;
               <td class="py-3 px-4 border-b">{{ character.gender }}</td>
               <td class="py-3 px-4 border-b">{{ character.occupation }}</td>
               <td
-                class="py-3 px-4 border-b"
-                :class="
-                  character.status === 'Deceased'
-                    ? 'text-red-600'
-                    : 'text-green-600'
-                "
-              >
+class="py-3 px-4 border-b" :class="character.status === 'Deceased'
+                ? 'text-red-600'
+                : 'text-green-600'
+                ">
                 {{ character.status }}
               </td>
             </tr>
