@@ -1,20 +1,19 @@
 <script lang="ts" setup>
-import type { Character } from "~/shared/types/characer";
+import type { Character } from "~/shared/types/character";
 
-definePageMeta({
-  layout: "dashboard",
-});
 type RespAPI = { results: Character[] };
 
-const { data } = await useFetch<RespAPI>(
-  () => "https://thesimpsonsapi.com/api/characters"
-);
+const pageNum = ref(1);
 
-const simpsonsCharacters = data.value?.results;
+const { data } = await useFetch<RespAPI>(
+  () => `https://thesimpsonsapi.com/api/characters?page=${pageNum.value}`);
+
+const simpsonsCharacters = computed(() => data.value?.results ?? [])
 
 const getImage = (characterUrl: string) => {
   return `https://cdn.thesimpsonsapi.com/200${characterUrl}`
 }
+
 </script>
 
 <template>
@@ -52,5 +51,16 @@ class="py-3 px-4 border-b" :class="character.status === 'Deceased'
         </tr>
       </tbody>
     </table>
+    <div class="flex justify-center mt-6 gap-4">
+      <button
+class="bg-blue-500 text-white px-4 py-2 rounded disabled:opacity-50" :disabled="pageNum === 1"
+        @click="pageNum--">
+        Previous
+      </button>
+      <span class="text-lg font-semibold">Page {{ pageNum }}</span>
+      <button class="bg-blue-500 text-white px-4 py-2 rounded" @click="pageNum++">
+        Next
+      </button>
+    </div>
   </div>
 </template>
