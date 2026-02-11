@@ -1,19 +1,24 @@
 <script lang="ts" setup>
-import type { Character } from "~/shared/types/character";
+import type { Character, CharacterWithImg } from "~/shared/types/character";
 
 type RespAPI = { results: Character[] };
 
 const pageNum = ref(1);
 
 const { data } = await useFetch<RespAPI>(
-  () => `https://thesimpsonsapi.com/api/characters?page=${pageNum.value}`);
+  () => `https://thesimpsonsapi.com/api/characters?page=${pageNum.value}`,
+);
 
-const simpsonsCharacters = computed(() => data.value?.results ?? [])
+const simpsonsCharacters = computed(() => {
+  return (data.value?.results ?? []).map((ch: Character): CharacterWithImg => ({
+    ...ch,
+    img: getImage(ch.portrait_path),
+  }));
+});
 
 const getImage = (characterUrl: string) => {
-  return `https://cdn.thesimpsonsapi.com/200${characterUrl}`
-}
-
+  return `https://cdn.thesimpsonsapi.com/200${characterUrl}`;
+};
 </script>
 
 <template>
@@ -31,9 +36,16 @@ const getImage = (characterUrl: string) => {
       </thead>
       <tbody>
         <tr
-v-for="(character, index) in simpsonsCharacters" :key="index"
-          class="text-center hover:bg-yellow-100 transition">
-          <td class="py-3 px-4 border-b"><img :src="getImage(character.portrait_path)" width="80" height="80">
+          v-for="(character, index) in simpsonsCharacters"
+          :key="index"
+          class="text-center hover:bg-yellow-100 transition"
+        >
+          <td class="py-3 px-4 border-b">
+            <img
+              :src="character.img"
+              width="80"
+              height="80"
+            />
           </td>
           <td class="py-3 px-4 border-b">{{ character.name }}</td>
           <td class="py-3 px-4 border-b">
@@ -42,10 +54,13 @@ v-for="(character, index) in simpsonsCharacters" :key="index"
           <td class="py-3 px-4 border-b">{{ character.gender }}</td>
           <td class="py-3 px-4 border-b">{{ character.occupation }}</td>
           <td
-class="py-3 px-4 border-b" :class="character.status === 'Deceased'
-            ? 'text-red-600'
-            : 'text-green-600'
-            ">
+            class="py-3 px-4 border-b"
+            :class="
+              character.status === 'Deceased'
+                ? 'text-red-600'
+                : 'text-green-600'
+            "
+          >
             {{ character.status }}
           </td>
         </tr>
@@ -53,12 +68,17 @@ class="py-3 px-4 border-b" :class="character.status === 'Deceased'
     </table>
     <div class="flex justify-center mt-6 gap-4">
       <button
-class="bg-blue-500 text-white px-4 py-2 rounded disabled:opacity-50" :disabled="pageNum === 1"
-        @click="pageNum--">
+        class="bg-blue-500 text-white px-4 py-2 rounded disabled:opacity-50"
+        :disabled="pageNum === 1"
+        @click="pageNum--"
+      >
         Previous
       </button>
-      <span class="text-lg font-semibold">Page {{ pageNum }}</span>
-      <button class="bg-blue-500 text-white px-4 py-2 rounded" @click="pageNum++">
+      <span class="text-lg font-semibold py-2 px-4">Page {{ pageNum }}</span>
+      <button
+        class="bg-blue-500 text-white px-4 py-2 rounded"
+        @click="pageNum++"
+      >
         Next
       </button>
     </div>
