@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Character, CharacterWithImg } from "~/shared/types/character";
+import type { Character} from "~/shared/types/character";
 
 type RespAPI = { results: Character[] };
 
@@ -9,12 +9,7 @@ const { data } = await useFetch<RespAPI>(
   () => `https://thesimpsonsapi.com/api/characters?page=${pageNum.value}`,
 );
 
-const simpsonsCharacters = computed(() => {
-  return (data.value?.results ?? []).map((ch: Character): CharacterWithImg => ({
-    ...ch,
-    img: getImage(ch.portrait_path),
-  }));
-});
+const simpsonsCharacters = computed(() => data.value?.results ?? []);
 
 const getImage = (characterUrl: string) => {
   return `https://cdn.thesimpsonsapi.com/200${characterUrl}`;
@@ -42,7 +37,7 @@ const getImage = (characterUrl: string) => {
         >
           <td class="py-3 px-4 border-b">
             <img
-              :src="character.img"
+              :src="getImage(character.portrait_path)"
               width="80"
               height="80"
             />

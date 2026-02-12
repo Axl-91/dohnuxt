@@ -42,7 +42,7 @@ const route = useRoute();
                 : 'text-blue-700 hover:text-blue-400',
             ]"
           >
-            <a href="#">Episodes</a>
+            <NuxtLink to="/episodes">Episodes</NuxtLink>
           </li>
 
           <li

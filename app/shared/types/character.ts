@@ -10,6 +10,12 @@ export type Character = {
   status: string;
 };
 
-export type CharacterWithImg = Character & {
-  img: string;
+export type Episode = {
+  id: string;
+  airdate: string;
+  episode_number: number;
+  image_path: string;
+  name: string;
+  season: number;
+  synopsis: string;
 };
