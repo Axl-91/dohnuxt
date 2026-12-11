@@ -1,6 +1,20 @@
 <script setup lang="ts">
 import type { Character } from "~/shared/types/character";
 
+const route = useRoute();
+const router = useRouter();
+
+function readQueryValue(value: unknown) {
+  if (Array.isArray(value)) {
+    return typeof value[0] === "string" ? value[0] : "";
+  }
+
+  return typeof value === "string" ? value : "";
+}
+
+const searchInput = ref(readQueryValue(route.query.name));
+const activeSearch = computed(() => readQueryValue(route.query.name).trim());
+
 const {
   page,
   pageCount,
@@ -9,7 +23,60 @@ const {
   status,
   refresh,
   setPage,
-} = usePaginatedApi<Character>("characters");
+} = usePaginatedApi<Character>("characters", () => ({
+  name: activeSearch.value || undefined,
+}));
+
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+
+watch(
+  () => readQueryValue(route.query.name),
+  (value) => {
+    if (value.trim() !== searchInput.value.trim()) {
+      searchInput.value = value;
+    }
+  },
+);
+
+function commitSearch() {
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+    searchTimer = undefined;
+  }
+
+  const value = searchInput.value.trim();
+
+  if (value === activeSearch.value) {
+    return;
+  }
+
+  router.replace({
+    query: {
+      ...route.query,
+      name: value || undefined,
+      page: undefined,
+    },
+  });
+}
+
+function scheduleSearch() {
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+  }
+
+  searchTimer = setTimeout(commitSearch, 250);
+}
+
+function clearSearch() {
+  searchInput.value = "";
+  commitSearch();
+}
+
+onBeforeUnmount(() => {
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+  }
+});
 
 const cdnBase = "https://cdn.thesimpsonsapi.com/200";
 
@@ -37,7 +104,7 @@ function closeCharacter() {
   selectedCharacter.value = null;
 }
 
-watch(page, () => {
+watch([page, activeSearch], () => {
   closeCharacter();
 });
 
@@ -59,10 +126,70 @@ useSeoMeta({
         <span
           class="rounded-full border-2 border-sky-950/10 bg-white px-4 py-2 text-sm font-black text-sky-950 shadow-sm"
         >
-          {{ total.toLocaleString() }} characters
+          {{ formatNumber(total) }}
+          {{ activeSearch ? "matches" : "characters" }}
         </span>
       </template>
     </PageHeader>
+
+    <form
+      class="mt-8 flex flex-col gap-3 rounded-3xl border-4 border-white bg-white/80 p-4 shadow-lg ring-1 ring-sky-900/10 sm:flex-row sm:items-center"
+      role="search"
+      @submit.prevent="commitSearch"
+    >
+      <div class="relative flex-1">
+        <svg
+          class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-sky-500"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        <label for="character-search" class="sr-only">
+          Search characters by name
+        </label>
+        <input
+          id="character-search"
+          v-model="searchInput"
+          type="search"
+          name="name"
+          autocomplete="off"
+          placeholder="Search by name…"
+          class="h-12 w-full rounded-full border-2 border-sky-950/10 bg-sky-50/60 pl-12 pr-12 text-sm font-semibold text-sky-950 outline-none transition placeholder:text-sky-900/40 focus:border-sky-600 focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 [&::-webkit-search-cancel-button]:hidden"
+          @input="scheduleSearch"
+        >
+        <button
+          v-if="searchInput"
+          type="button"
+          class="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-sky-700 transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          aria-label="Clear search"
+          @click="clearSearch"
+        >
+          <svg
+            class="size-4"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <button
+        type="submit"
+        class="inline-flex h-12 items-center justify-center rounded-full bg-sky-950 px-6 text-sm font-black text-yellow-300 shadow-sm transition hover:-translate-y-0.5 hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+      >
+        Search
+      </button>
+    </form>
 
     <div
       v-if="status === 'error'"
@@ -107,10 +234,27 @@ useSeoMeta({
       v-else-if="characters.length === 0"
       class="mt-10 rounded-3xl border-4 border-dashed border-sky-300 bg-white/70 p-10 text-center"
     >
-      <p class="text-lg font-bold text-sky-950">No characters on this page.</p>
-      <p class="mt-2 text-sm text-sky-700">
-        Try going back to the first page.
-      </p>
+      <template v-if="activeSearch">
+        <p class="text-lg font-bold text-sky-950">
+          No characters match &ldquo;{{ activeSearch }}&rdquo;.
+        </p>
+        <p class="mt-2 text-sm text-sky-700">
+          Try a different name or clear the search.
+        </p>
+        <button
+          type="button"
+          class="mt-4 rounded-full bg-sky-950 px-5 py-2 text-sm font-black text-yellow-300 transition hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          @click="clearSearch"
+        >
+          Clear search
+        </button>
+      </template>
+      <template v-else>
+        <p class="text-lg font-bold text-sky-950">No characters on this page.</p>
+        <p class="mt-2 text-sm text-sky-700">
+          Try going back to the first page.
+        </p>
+      </template>
     </div>
 
     <ul

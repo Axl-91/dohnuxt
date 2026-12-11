@@ -2,14 +2,22 @@ import type { PaginatedResponse } from "~/shared/types/character";
 
 type Resource = "characters" | "episodes";
 
+export type ApiFilterValue = string | number | null | undefined;
+export type ApiFilters = Record<string, ApiFilterValue>;
+
 /**
- * Fetches a paginated resource and keeps the current page in sync with the
- * `?page=` query parameter, so navigation, refreshes and sharing links work.
+ * Fetches a paginated resource from the app's own cached API routes and keeps
+ * the current page and filters in sync with the URL query string.
+ *
+ * The `filters` getter is reactive: when the values it reads from the route
+ * change, the data is fetched again automatically.
  */
-export function usePaginatedApi<T>(resource: Resource) {
+export function usePaginatedApi<T>(
+  resource: Resource,
+  filters: () => ApiFilters = () => ({}),
+) {
   const route = useRoute();
   const router = useRouter();
-  const config = useRuntimeConfig();
 
   const page = computed(() => {
     const raw = Array.isArray(route.query.page)
@@ -20,13 +28,29 @@ export function usePaginatedApi<T>(resource: Resource) {
     return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
   });
 
+  const activeFilters = computed<ApiFilters>(() => {
+    const result: ApiFilters = {};
+
+    for (const [key, value] of Object.entries(filters())) {
+      if (value !== null && value !== undefined && value !== "") {
+        result[key] = value;
+      }
+    }
+
+    return result;
+  });
+
+  const requestQuery = computed(() => ({
+    ...activeFilters.value,
+    page: page.value,
+  }));
+
   const { data, status, error, refresh } = useAsyncData(
-    () => `${resource}-page-${page.value}`,
+    () => `${resource}-${JSON.stringify(requestQuery.value)}`,
     () =>
-      $fetch<PaginatedResponse<T>>(`${config.public.apiBase}/${resource}`, {
-        query: { page: page.value },
+      $fetch<PaginatedResponse<T>>(`/api/${resource}`, {
+        query: requestQuery.value,
       }),
-    { watch: [page] },
   );
 
   const pageCount = computed(() => Math.max(1, data.value?.pages ?? 1));
@@ -52,8 +76,8 @@ export function usePaginatedApi<T>(resource: Resource) {
     }
   }
 
-  // If someone lands on a page higher than the available range, move them
-  // back to the last valid page instead of showing an empty list.
+  // If a filter leaves fewer pages than the current one, move back to the last
+  // valid page instead of showing an empty list.
   if (import.meta.client) {
     watch(
       () => data.value?.pages,

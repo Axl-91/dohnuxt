@@ -1,6 +1,27 @@
 <script setup lang="ts">
 import type { Episode } from "~/shared/types/character";
 
+const route = useRoute();
+const router = useRouter();
+
+function readQueryValue(value: unknown) {
+  if (Array.isArray(value)) {
+    return typeof value[0] === "string" ? value[0] : "";
+  }
+
+  return typeof value === "string" ? value : "";
+}
+
+const selectedSeason = computed(() => {
+  const parsed = Number.parseInt(readQueryValue(route.query.season), 10);
+
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+});
+
+const { data: seasons } = useAsyncData("episode-seasons", () =>
+  $fetch<number[]>("/api/seasons"),
+);
+
 const {
   page,
   pageCount,
@@ -9,7 +30,35 @@ const {
   status,
   refresh,
   setPage,
-} = usePaginatedApi<Episode>("episodes");
+} = usePaginatedApi<Episode>("episodes", () => ({
+  season: selectedSeason.value ?? undefined,
+}));
+
+function onSeasonChange(event: Event) {
+  const value = (event.target as HTMLSelectElement).value;
+
+  router.replace({
+    query: {
+      ...route.query,
+      season: value || undefined,
+      page: undefined,
+    },
+  });
+
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function clearSeason() {
+  router.replace({
+    query: {
+      ...route.query,
+      season: undefined,
+      page: undefined,
+    },
+  });
+}
 
 const cdnBase = "https://cdn.thesimpsonsapi.com/200";
 
@@ -45,7 +94,7 @@ function closeEpisode() {
   selectedEpisode.value = null;
 }
 
-watch(page, () => {
+watch([page, selectedSeason], () => {
   closeEpisode();
 });
 
@@ -67,10 +116,75 @@ useSeoMeta({
         <span
           class="rounded-full border-2 border-sky-950/10 bg-white px-4 py-2 text-sm font-black text-sky-950 shadow-sm"
         >
-          {{ total.toLocaleString() }} episodes
+          {{ formatNumber(total) }}
+          {{ selectedSeason ? `in season ${selectedSeason}` : "episodes" }}
         </span>
       </template>
     </PageHeader>
+
+    <div
+      class="mt-8 flex flex-col gap-3 rounded-3xl border-4 border-white bg-white/80 p-4 shadow-lg ring-1 ring-sky-900/10 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-sky-950 text-yellow-300"
+          aria-hidden="true"
+        >
+          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              d="M4 3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5a.75.75 0 0 0-1.5 0V15a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h3.5a.75.75 0 0 0 0-1.5H4Z"
+            />
+            <path
+              d="M12.75 3a.75.75 0 0 0 0 1.5h1.69L9.22 9.72a.75.75 0 0 0 1.06 1.06l5.22-5.22v1.69a.75.75 0 0 0 1.5 0V3.75a.75.75 0 0 0-.75-.75h-3.5Z"
+            />
+          </svg>
+        </span>
+        <div>
+          <label
+            for="season-select"
+            class="block text-sm font-black text-sky-950"
+          >
+            Choose a season
+          </label>
+          <p class="text-xs font-semibold text-sky-700">
+            Filter the guide by season
+          </p>
+        </div>
+      </div>
+
+      <div class="relative">
+        <select
+          id="season-select"
+          :value="selectedSeason ?? ''"
+          class="h-12 w-full cursor-pointer appearance-none rounded-full border-2 border-sky-950/10 bg-sky-50/60 pl-5 pr-12 text-sm font-black text-sky-950 outline-none transition focus:border-sky-600 focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:w-56"
+          @change="onSeasonChange"
+        >
+          <option value="" :selected="selectedSeason === null">
+            All seasons
+          </option>
+          <option
+            v-for="season in seasons ?? []"
+            :key="season"
+            :value="String(season)"
+            :selected="selectedSeason === season"
+          >
+            Season {{ season }}
+          </option>
+        </select>
+        <svg
+          class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-sky-700"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+    </div>
 
     <div
       v-if="status === 'error'"
@@ -116,10 +230,27 @@ useSeoMeta({
       v-else-if="episodes.length === 0"
       class="mt-10 rounded-3xl border-4 border-dashed border-sky-300 bg-white/70 p-10 text-center"
     >
-      <p class="text-lg font-bold text-sky-950">No episodes on this page.</p>
-      <p class="mt-2 text-sm text-sky-700">
-        Try going back to the first page.
-      </p>
+      <template v-if="selectedSeason">
+        <p class="text-lg font-bold text-sky-950">
+          No episodes found for season {{ selectedSeason }}.
+        </p>
+        <p class="mt-2 text-sm text-sky-700">
+          Try another season or show every episode.
+        </p>
+        <button
+          type="button"
+          class="mt-4 rounded-full bg-sky-950 px-5 py-2 text-sm font-black text-yellow-300 transition hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          @click="clearSeason"
+        >
+          Show all seasons
+        </button>
+      </template>
+      <template v-else>
+        <p class="text-lg font-bold text-sky-950">No episodes on this page.</p>
+        <p class="mt-2 text-sm text-sky-700">
+          Try going back to the first page.
+        </p>
+      </template>
     </div>
 
     <ul v-else class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
