@@ -18,7 +18,7 @@ Browse 1,182 characters and 768 episodes from Springfield, open detailed profile
 
 ---
 
-## ✨ Features
+## Features
 
 - **Character directory** — responsive cards with portraits, status, age and occupation.
 - **Search by name** — debounced, accent-insensitive search that stays in the URL (`?name=homer`).
@@ -31,7 +31,7 @@ Browse 1,182 characters and 768 episodes from Springfield, open detailed profile
 - **Server-side rendering** — SEO metadata, a global error page and themed loading/error states.
 - **Hardened config** — security headers and dependency overrides.
 
-## 🧰 Tech stack
+## Tech stack
 
 | Layer | Tools |
 | --- | --- |
@@ -42,7 +42,7 @@ Browse 1,182 characters and 768 episodes from Springfield, open detailed profile
 | Server | Nitro server routes with an in-memory cache |
 | Data | [The Simpsons API](https://thesimpsonsapi.com) |
 
-## 🚀 Getting started
+## Getting started
 
 **Requirements:** Node.js `^22.22.3`, `^24.15.0` or `>=26` (as required by Nuxt 4.7).
 
@@ -60,7 +60,7 @@ npm run dev
 
 Open <http://localhost:3000>.
 
-## 📜 Scripts
+## Scripts
 
 | Command | What it does |
 | --- | --- |
@@ -71,7 +71,7 @@ Open <http://localhost:3000>.
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run `vue-tsc` type checking |
 
-## 🔗 URL parameters
+## URL parameters
 
 | Parameter | Page | Example | Description |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ Open <http://localhost:3000>.
 
 Filters and pagination can be combined, for example `/characters?name=bart&page=1`.
 
-## 🗂️ Project structure
+## Project structure
 
 ```text
 .
@@ -103,23 +103,7 @@ Filters and pagination can be combined, for example `/characters?name=bart&page=
 └── package.json
 ```
 
-## 🔎 How search and filtering work
-
-The Simpsons API exposes a fixed 20-item pagination and **does not support search or season query parameters**. To keep the UI instant, the app loads the full catalogue once on the server:
-
-1. `server/utils/simpsonsCatalog.ts` fetches every page with bounded concurrency, retries and a 30-minute in-memory cache.
-2. `server/api/characters` filters by `name` (case- and accent-insensitive), then paginates the results.
-3. `server/api/episodes` filters by `season`, then paginates the results.
-4. `server/api/seasons` returns the available seasons, so the dropdown is data-driven (currently 1–35).
-
-`usePaginatedApi` keeps the page and filters in sync with the URL and re-fetches whenever they change.
-
-## 🌐 Data & credits
-
-- Data and images: [The Simpsons API](https://thesimpsonsapi.com) (`https://cdn.thesimpsonsapi.com`).
-- Built with [Nuxt](https://nuxt.com), [Vue](https://vuejs.org) and [Tailwind CSS](https://tailwindcss.com).
-
-## 📦 Deployment
+## Deployment
 
 ```bash
 npm run build
@@ -128,7 +112,7 @@ npm run preview
 
 Deploy the Node server output (`.output/server`). Search and season filtering are handled by Nitro routes, so a fully static export (`npm run generate`) will not include working `/api/*` endpoints.
 
-## ✅ Quality checks
+## Quality checks
 
 ```bash
 npm run lint
@@ -136,6 +120,6 @@ npm run typecheck
 npm run build
 ```
 
-## ⚠️ Disclaimer
+## Disclaimer
 
 D'ohNuxt is an unofficial, fan-made project. *The Simpsons* and all related characters are trademarks of their respective owners. This project is not affiliated with or endorsed by the rights holders.
