@@ -6,6 +6,7 @@
 
 - **Character Listings:** Users can view a list of characters from *The Simpsons*.
 - **Episode Information:** Access details about various episodes featuring these characters.
+- **Shareable Pagination:** Pages stay in the URL (`?page=2`), so links and refreshes keep your place.
 
 This page uses the [Simpsons API](https://thesimpsonsapi.com) to fetch the information.
 
@@ -37,4 +38,11 @@ Locally preview production build:
 
 ```bash
 npm run preview
+```
+
+## Quality checks
+
+```bash
+npm run lint
+npm run typecheck
 ```

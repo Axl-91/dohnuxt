@@ -1,69 +1,201 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import type { Episode } from "~/shared/types/character";
 
-type RespAPI = { results: Episode[] };
+const {
+  page,
+  pageCount,
+  total,
+  items: episodes,
+  status,
+  refresh,
+  setPage,
+} = usePaginatedApi<Episode>("episodes");
 
-const pageNum = ref(1);
+const cdnBase = "https://cdn.thesimpsonsapi.com/200";
 
-const { data } = await useFetch<RespAPI>(
-  () => `https://thesimpsonsapi.com/api/episodes?page=${pageNum.value}`,
-);
+function getImage(path: string) {
+  if (!path) {
+    return "";
+  }
 
-const simpsonsEpisodes = computed(() => data.value?.results ?? []);
+  return `${cdnBase}${path.startsWith("/") ? path : `/${path}`}`;
+}
 
-const getImage = (characterUrl: string) => {
-  return `https://cdn.thesimpsonsapi.com/200${characterUrl}`;
-};
+function formatDate(value: string) {
+  if (!value) {
+    return "Air date unknown";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Air date unknown";
+  }
+
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(date);
+}
+
+const selectedEpisode = ref<Episode | null>(null);
+
+function openEpisode(episode: Episode) {
+  selectedEpisode.value = episode;
+}
+
+function closeEpisode() {
+  selectedEpisode.value = null;
+}
+
+watch(page, () => {
+  closeEpisode();
+});
+
+useSeoMeta({
+  title: "Episodes · D'ohNuxt",
+  description:
+    "Explore every Simpsons episode by season, air date and synopsis.",
+});
 </script>
 
 <template>
-  <div class="min-h-screen p-10">
-    <table class="min-w-full bg-white/30 border border-amber-500 shadow-lg">
-      <thead class="bg-blue-900 text-white">
-        <tr>
-          <th class="py-3 px-4 border-b border-amber-500">Image</th>
-          <th class="py-3 px-4 border-b border-amber-500">Season</th>
-          <th class="py-3 px-4 border-b border-amber-500">Episode</th>
-          <th class="py-3 px-4 border-b border-amber-500">Air Date</th>
-          <th class="py-3 px-4 border-b border-amber-500">Name</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="(episode, index) in simpsonsEpisodes"
-          :key="index"
-          class="text-center hover:bg-yellow-200 transition"
+  <div class="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+    <PageHeader
+      eyebrow="Episode guide"
+      title="Episodes"
+      subtitle="From 'Simpsons Roasting on an Open Fire' to the latest adventures in Springfield."
+    >
+      <template #actions>
+        <span
+          class="rounded-full border-2 border-sky-950/10 bg-white px-4 py-2 text-sm font-black text-sky-950 shadow-sm"
         >
-          <td class="py-3 px-4 border-b border-r border-amber-500">
-          <div class="flex justify-center">
-            <img :src="getImage(episode.image_path)" />
-            </div>
-          </td>
-          <td class="py-3 px-4 border-b border-r border-amber-500">{{ episode.season }}</td>
-          <td class="py-3 px-4 border-b border-r border-amber-500">
-            {{ episode.episode_number }}
-          </td>
-          <td class="py-3 px-4 border-b border-r border-amber-500">{{ episode.airdate || "??" }}</td>
-          <td class="py-3 px-4 border-b border-r border-amber-500">{{ episode.name }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="flex justify-center mt-6 gap-4">
+          {{ total.toLocaleString() }} episodes
+        </span>
+      </template>
+    </PageHeader>
+
+    <div
+      v-if="status === 'error'"
+      class="mt-10 flex flex-col items-center gap-4 rounded-3xl border-4 border-red-200 bg-red-50 p-8 text-center"
+      role="alert"
+    >
+      <p class="text-lg font-bold text-red-800">
+        D'oh! We couldn't load the episodes.
+      </p>
+      <p class="text-sm text-red-700">
+        Please check your connection and try again.
+      </p>
       <button
-        class="bg-blue-500 text-white px-4 py-2 rounded disabled:opacity-50"
-        :disabled="pageNum === 1"
-        @click="pageNum--"
+        type="button"
+        class="rounded-full bg-sky-950 px-5 py-2 text-sm font-black text-yellow-300 transition hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+        @click="refresh()"
       >
-        Previous
-      </button>
-      <span class="text-lg font-semibold py-2 px-4">Page {{ pageNum }}</span>
-      <button
-        class="bg-blue-500 text-white px-4 py-2 rounded disabled:opacity-50"
-        :disabled="simpsonsEpisodes.length < 20"
-        @click="pageNum++"
-      >
-        Next
+        Try again
       </button>
     </div>
+
+    <ul
+      v-else-if="status === 'pending'"
+      class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2"
+      aria-hidden="true"
+    >
+      <li
+        v-for="skeleton in 6"
+        :key="skeleton"
+        class="flex animate-pulse flex-col overflow-hidden rounded-3xl border-4 border-white bg-white shadow-lg sm:flex-row"
+      >
+        <div class="h-40 w-full bg-sky-200/70 sm:h-auto sm:w-52" />
+        <div class="flex-1 space-y-3 p-5">
+          <div class="h-5 w-1/3 rounded-full bg-sky-200/70" />
+          <div class="h-5 w-3/4 rounded-full bg-sky-200/70" />
+          <div class="h-4 w-1/2 rounded-full bg-sky-100" />
+          <div class="h-12 rounded-2xl bg-sky-100" />
+        </div>
+      </li>
+    </ul>
+
+    <div
+      v-else-if="episodes.length === 0"
+      class="mt-10 rounded-3xl border-4 border-dashed border-sky-300 bg-white/70 p-10 text-center"
+    >
+      <p class="text-lg font-bold text-sky-950">No episodes on this page.</p>
+      <p class="mt-2 text-sm text-sky-700">
+        Try going back to the first page.
+      </p>
+    </div>
+
+    <ul v-else class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <li
+        v-for="episode in episodes"
+        :key="episode.id"
+        class="group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border-4 border-white bg-white shadow-lg ring-1 ring-sky-900/10 transition hover:-translate-y-1 hover:shadow-2xl sm:flex-row"
+      >
+        <div
+          class="relative flex h-44 shrink-0 items-center justify-center bg-linear-to-br from-sky-200 via-sky-100 to-yellow-100 p-4 sm:h-auto sm:w-52"
+        >
+          <NuxtImg
+            provider="none"
+            :src="getImage(episode.image_path)"
+            :alt="`Still from ${episode.name}`"
+            width="320"
+            height="180"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-contain drop-shadow-xl transition duration-300 group-hover:scale-105"
+          />
+        </div>
+
+        <div class="flex flex-1 flex-col gap-3 p-5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-black">
+            <span
+              class="rounded-full bg-sky-950 px-3 py-1 uppercase tracking-wide text-yellow-300"
+            >
+              Season {{ episode.season }}
+            </span>
+            <span
+              class="rounded-full bg-yellow-300 px-3 py-1 uppercase tracking-wide text-sky-950"
+            >
+              Episode {{ episode.episode_number }}
+            </span>
+          </div>
+
+          <h2 class="text-lg font-black leading-tight text-sky-950">
+            {{ episode.name }}
+          </h2>
+
+          <p
+            class="text-xs font-bold uppercase tracking-wide text-sky-600"
+          >
+            {{ formatDate(episode.airdate) }}
+          </p>
+
+          <p class="line-clamp-3 text-sm leading-relaxed text-slate-600">
+            {{ episode.synopsis || "No synopsis available." }}
+          </p>
+
+          <div
+            class="mt-auto flex items-center justify-between gap-2 pt-1 text-sm font-black text-sky-600"
+          >
+            <span>View episode details</span>
+            <span aria-hidden="true">&rarr;</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="absolute inset-0 z-10 rounded-3xl focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-sky-700"
+          :aria-label="`View details for ${episode.name}`"
+          @click="openEpisode(episode)"
+        />
+      </li>
+    </ul>
+
+    <div class="mt-10">
+      <AppPagination
+        :page="page"
+        :total-pages="pageCount"
+        @update:page="setPage"
+      />
+    </div>
+
+    <EpisodeModal :episode="selectedEpisode" @close="closeEpisode" />
   </div>
 </template>

@@ -1,1 +1,59 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Trebuchet MS", "Avenir Next", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #fde047;
+  color: #082f49;
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+.app-modal::backdrop {
+  background-color: rgb(8 47 73 / 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.app-modal[open] {
+  animation: modal-in 180ms ease-out;
+}
+
+.app-modal[open]::backdrop {
+  animation: modal-fade 180ms ease-out;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-modal[open],
+  .app-modal[open]::backdrop {
+    animation: none;
+  }
+}
