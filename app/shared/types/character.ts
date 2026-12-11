@@ -18,6 +18,9 @@ export type Episode = {
   name: string;
   season: number;
   synopsis: string;
+  season_episode_number?: number;
+  imdb_rating?: number | null;
+  imdb_id?: string | null;
 };
 
 export type PaginatedResponse<T> = {

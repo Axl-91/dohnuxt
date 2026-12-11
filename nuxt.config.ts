@@ -22,6 +22,8 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Server-only. Set NUXT_OMDB_API_KEY in .env to enable IMDb ratings.
+    omdbApiKey: "",
     public: {
       apiBase: "https://thesimpsonsapi.com/api",
     },

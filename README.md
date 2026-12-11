@@ -26,6 +26,7 @@ Browse 1,182 characters and 768 episodes from Springfield, open detailed profile
 - **Episode guide** — cards with a still, season, episode number, air date and synopsis.
 - **Season filter** — choose any of the 35 seasons from a dropdown (`?season=5`).
 - **Episode details** — the complete synopsis in a detail modal.
+- **IMDb ratings** — score badges on episode cards plus the rating and an IMDb link in the detail modal (optional, powered by OMDb).
 - **Shareable pagination** — page, search and season live in the URL (`?page=2`), so links and refreshes keep your place.
 - **Accessible UI** — native `<dialog>` modals (Escape, backdrop and focus handling), keyboard-friendly cards and reduced-motion support.
 - **Server-side rendering** — SEO metadata, a global error page and themed loading/error states.
@@ -41,6 +42,7 @@ Browse 1,182 characters and 768 episodes from Springfield, open detailed profile
 | Images | `@nuxt/image` (plain `<img>` via the `none` provider) |
 | Server | Nitro server routes with an in-memory cache |
 | Data | [The Simpsons API](https://thesimpsonsapi.com) |
+| Ratings | [OMDb API](https://www.omdbapi.com) (IMDb data, optional key) |
 
 ## Getting started
 
@@ -54,7 +56,11 @@ cd dohnuxt
 # 2. Install dependencies
 npm install
 
-# 3. Start the dev server
+# 3. (Optional) enable IMDb ratings
+cp .env.example .env
+# add your free OMDb key to NUXT_OMDB_API_KEY
+
+# 4. Start the dev server
 npm run dev
 ```
 
@@ -81,6 +87,23 @@ Open <http://localhost:3000>.
 
 Filters and pagination can be combined, for example `/characters?name=bart&page=1`.
 
+## IMDb ratings (optional)
+
+Episode ratings come from [OMDb](https://www.omdbapi.com), which serves IMDb data.
+
+1. Request a free key at <https://www.omdbapi.com/apikey.aspx>.
+2. Copy `.env.example` to `.env` and set `NUXT_OMDB_API_KEY`.
+
+```bash
+cp .env.example .env
+# .env
+NUXT_OMDB_API_KEY=your_key_here
+```
+
+The key is read only by the Nitro server through private `runtimeConfig`, so it is never sent to the browser. Ratings are fetched one season at a time and cached in memory for 24 hours. The free tier allows 1,000 requests per day. Without a key — or if OMDb is unavailable — the app keeps working and simply hides the ratings; episodes without a score in OMDb hide the badge too.
+
+OMDb content is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so this integration is intended for non-commercial use. Ratings are not affiliated with or endorsed by IMDb.
+
 ## Project structure
 
 ```text
@@ -98,7 +121,7 @@ Filters and pagination can be combined, for example `/characters?name=bart&page=
 ├── public/
 ├── server/
 │   ├── api/                     # /api/characters, /api/episodes, /api/seasons
-│   └── utils/                   # Cached catalogue loader
+│   └── utils/                   # Catalogue loader + OMDb ratings cache
 ├── nuxt.config.ts
 └── package.json
 ```
@@ -110,7 +133,7 @@ npm run build
 npm run preview
 ```
 
-Deploy the Node server output (`.output/server`). Search and season filtering are handled by Nitro routes, so a fully static export (`npm run generate`) will not include working `/api/*` endpoints.
+Deploy the Node server output (`.output/server`). Search and season filtering are handled by Nitro routes, so a fully static export (`npm run generate`) will not include working `/api/*` endpoints. Set `NUXT_OMDB_API_KEY` in the runtime environment to enable IMDb ratings in production.
 
 ## Quality checks
 
@@ -122,4 +145,4 @@ npm run build
 
 ## Disclaimer
 
-D'ohNuxt is an unofficial, fan-made project. *The Simpsons* and all related characters are trademarks of their respective owners. This project is not affiliated with or endorsed by the rights holders.
+D'ohNuxt is an unofficial, fan-made project. *The Simpsons* and all related characters are trademarks of their respective owners. This project is not affiliated with or endorsed by the rights holders. IMDb ratings are provided by OMDb and belong to their respective owners.

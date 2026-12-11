@@ -3,6 +3,7 @@ import type {
   Episode,
   PaginatedResponse,
 } from "~/shared/types/character";
+import { enrichEpisodesWithRatings } from "./imdbRatings";
 
 const ITEMS_PER_PAGE = 20;
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -119,6 +120,40 @@ function paginate<T>(
   };
 }
 
+function getEpisodeKey(episode: Episode) {
+  return `${episode.season}:${episode.episode_number}`;
+}
+
+/**
+ * The Simpsons API stores a global episode number (season 2 starts at 14), so
+ * derive the position within each season by ordering the catalogue.
+ */
+function getSeasonEpisodeNumbers(episodes: Episode[]) {
+  const bySeason = new Map<number, Episode[]>();
+
+  for (const episode of episodes) {
+    const list = bySeason.get(episode.season);
+
+    if (list) {
+      list.push(episode);
+    } else {
+      bySeason.set(episode.season, [episode]);
+    }
+  }
+
+  const numbers = new Map<string, number>();
+
+  for (const list of bySeason.values()) {
+    list
+      .sort((a, b) => a.episode_number - b.episode_number)
+      .forEach((episode, index) => {
+        numbers.set(getEpisodeKey(episode), index + 1);
+      });
+  }
+
+  return numbers;
+}
+
 export async function getCharactersPage(options: {
   page: number;
   name?: string;
@@ -146,7 +181,23 @@ export async function getEpisodesPage(options: {
       ? all
       : all.filter((episode) => episode.season === options.season);
 
-  return paginate(filtered, options.page);
+  const page = paginate(filtered, options.page);
+  const seasonEpisodeNumbers = getSeasonEpisodeNumbers(all);
+  const getSeasonEpisodeNumber = (episode: Episode) =>
+    seasonEpisodeNumbers.get(getEpisodeKey(episode));
+
+  const results = page.results.map((episode) => {
+    const seasonEpisodeNumber = getSeasonEpisodeNumber(episode);
+
+    return seasonEpisodeNumber === undefined
+      ? episode
+      : { ...episode, season_episode_number: seasonEpisodeNumber };
+  });
+
+  return {
+    ...page,
+    results: await enrichEpisodesWithRatings(results, getSeasonEpisodeNumber),
+  };
 }
 
 export async function getSeasons() {
