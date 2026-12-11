@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" fill="none" role="img" aria-labelledby="bannerTitle bannerDesc">
+  <title id="bannerTitle">D'ohNuxt — The Simpsons fan explorer</title>
+  <desc id="bannerDesc">A sky-blue banner with clouds, a pink donut, a retro television and the D'ohNuxt wordmark.</desc>
+
+  <defs>
+    <linearGradient id="sky" x1="640" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#bae6fd"/>
+      <stop offset="0.55" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <pattern id="halftone" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#fde047" opacity="0.28"/>
+    </pattern>
+
+    <mask id="donutHole">
+      <rect x="-120" y="-120" width="240" height="240" fill="#ffffff"/>
+      <circle r="30" fill="#000000"/>
+    </mask>
+  </defs>
+
+  <rect width="1280" height="400" rx="28" fill="url(#sky)"/>
+  <rect width="1280" height="400" rx="28" fill="url(#halftone)"/>
+
+  <!-- Soft glows -->
+  <circle cx="1010" cy="110" r="160" fill="#fde047" opacity="0.2"/>
+  <circle cx="780" cy="340" r="150" fill="#ffffff" opacity="0.16"/>
+
+  <!-- Clouds -->
+  <g fill="#ffffff" opacity="0.9">
+    <g transform="translate(56 36)">
+      <circle cx="30" cy="36" r="24"/>
+      <circle cx="66" cy="22" r="40"/>
+      <circle cx="108" cy="36" r="26"/>
+      <rect x="22" y="34" width="98" height="28" rx="14"/>
+    </g>
+    <g transform="translate(404 8) scale(0.78)">
+      <circle cx="30" cy="36" r="24"/>
+      <circle cx="66" cy="22" r="40"/>
+      <circle cx="108" cy="36" r="26"/>
+      <rect x="22" y="34" width="98" height="28" rx="14"/>
+    </g>
+    <g transform="translate(742 28) scale(0.62)">
+      <circle cx="30" cy="36" r="24"/>
+      <circle cx="66" cy="22" r="40"/>
+      <circle cx="108" cy="36" r="26"/>
+      <rect x="22" y="34" width="98" height="28" rx="14"/>
+    </g>
+    <g transform="translate(1120 330) scale(0.55)">
+      <circle cx="30" cy="36" r="24"/>
+      <circle cx="66" cy="22" r="40"/>
+      <circle cx="108" cy="36" r="26"/>
+      <rect x="22" y="34" width="98" height="28" rx="14"/>
+    </g>
+  </g>
+
+  <!-- Sparkles -->
+  <g fill="#ffffff" opacity="0.85">
+    <path d="M612 96l6 16 16 6-16 6-6 16-6-16-16-6 16-6 6-16Z"/>
+    <path d="M760 300l4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z"/>
+    <path d="M118 300l4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z" fill="#fde047"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g font-family="'Trebuchet MS','Avenir Next',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">
+    <text x="82" y="176" font-size="92" font-weight="900" letter-spacing="-3" fill="#082f49" stroke="#fde047" stroke-width="12" paint-order="stroke">D'ohNuxt</text>
+    <text x="86" y="230" font-size="28" font-weight="700" fill="#075985">The Simpsons fan explorer</text>
+  </g>
+
+  <!-- Info pills -->
+  <g font-family="'Trebuchet MS','Avenir Next',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif" font-size="18" font-weight="800">
+    <rect x="82" y="264" width="192" height="42" rx="21" fill="#082f49"/>
+    <text x="178" y="291" text-anchor="middle" fill="#fde047">1,182 characters</text>
+
+    <rect x="288" y="264" width="160" height="42" rx="21" fill="#fde047"/>
+    <text x="368" y="291" text-anchor="middle" fill="#082f49">768 episodes</text>
+
+    <rect x="462" y="264" width="140" height="42" rx="21" fill="#ffffff" fill-opacity="0.85"/>
+    <text x="532" y="291" text-anchor="middle" fill="#082f49">35 seasons</text>
+  </g>
+
+  <!-- Donut -->
+  <g transform="translate(930 160)">
+    <ellipse cx="0" cy="94" rx="80" ry="16" fill="#075985" opacity="0.18"/>
+    <g mask="url(#donutHole)">
+      <circle r="86" fill="#b45309"/>
+      <circle r="78" fill="#f472b6"/>
+      <circle r="36" fill="#b45309"/>
+      <g stroke-linecap="round" stroke-width="8">
+        <line x1="-46" y1="-38" x2="-33" y2="-50" stroke="#fde047"/>
+        <line x1="8" y1="-54" x2="20" y2="-42" stroke="#22d3ee"/>
+        <line x1="50" y1="-28" x2="60" y2="-40" stroke="#a3e635"/>
+        <line x1="52" y1="28" x2="40" y2="40" stroke="#fde047"/>
+        <line x1="6" y1="52" x2="-6" y2="40" stroke="#fb923c"/>
+        <line x1="-50" y1="26" x2="-60" y2="38" stroke="#ffffff"/>
+        <line x1="-26" y1="4" x2="-12" y2="4" stroke="#ffffff"/>
+        <line x1="30" y1="4" x2="44" y2="4" stroke="#fb923c"/>
+        <line x1="-12" y1="-46" x2="0" y2="-36" stroke="#f472b6"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Retro TV -->
+  <g transform="translate(1130 235)">
+    <ellipse cx="0" cy="98" rx="92" ry="16" fill="#075985" opacity="0.18"/>
+
+    <!-- Antenna -->
+    <path d="M-26 -66L-58 -112" stroke="#082f49" stroke-width="9" stroke-linecap="round"/>
+    <path d="M26 -66L58 -112" stroke="#082f49" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="-58" cy="-112" r="7" fill="#fde047"/>
+    <circle cx="58" cy="-112" r="7" fill="#fde047"/>
+
+    <!-- Legs -->
+    <path d="M-54 66L-70 108" stroke="#082f49" stroke-width="12" stroke-linecap="round"/>
+    <path d="M54 66L70 108" stroke="#082f49" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- Body -->
+    <rect x="-80" y="-72" width="160" height="148" rx="18" fill="#082f49"/>
+    <rect x="-62" y="-54" width="124" height="102" rx="12" fill="#fde047"/>
+    <rect x="-54" y="-46" width="108" height="86" rx="8" fill="#facc15" opacity="0.8"/>
+    <path d="M-46 -38L-10 -38L-42 26Z" fill="#ffffff" opacity="0.35"/>
+
+    <!-- Knobs -->
+    <circle cx="60" cy="56" r="7" fill="#fde047"/>
+    <rect x="-58" y="56" width="52" height="8" rx="4" fill="#fde047" opacity="0.7"/>
+  </g>
+</svg>
